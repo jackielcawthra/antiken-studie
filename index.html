@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antiken – Studieguide</title>
+  <style>
+    :root { --brown: #7B3F00; --light: #a85a00; --bg: #faf8f5; --card: #fff; --text: #2c2c2c; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5; }
+
+    header { background: var(--brown); color: white; padding: 20px; text-align: center; }
+    header h1 { font-size: 1.8rem; font-weight: 300; margin-bottom: 8px; }
+    .prov-info { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 10px 16px; display: inline-block; margin-top: 8px; font-size: 0.95rem; }
+
+    nav { background: var(--light); display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; justify-content: center; position: sticky; top: 0; z-index: 100; }
+    nav a { color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 0.8rem; background: rgba(255,255,255,0.15); }
+    nav a:hover { background: rgba(255,255,255,0.3); }
+
+    main { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+    section { margin-bottom: 20px; background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .section-header { background: var(--brown); color: white; padding: 12px 16px; font-size: 1.05rem; font-weight: 600; }
+    .section-body { padding: 14px 16px; }
+
+    ul { padding-left: 18px; }
+    li { margin: 4px 0; }
+    h4 { color: var(--brown); margin: 12px 0 6px; }
+
+    .tip { background: #fff8e1; border-left: 4px solid #f59e0b; padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+    .highlight { background: #fff8e1; border-radius: 4px; padding: 2px 6px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .col { background: #f5f0eb; border-radius: 8px; padding: 12px; }
+    .col h4 { margin-top: 0; }
+    .col ul { font-size: 0.9rem; }
+
+    .timeline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .tl { background: #f5f0eb; border-left: 3px solid var(--brown); padding: 6px 10px; border-radius: 0 6px 6px 0; font-size: 0.85rem; flex: 1 1 160px; }
+    .tl strong { display: block; color: var(--brown); }
+
+    .terms { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .term { display: flex; gap: 10px; }
+    .term-w { font-weight: bold; color: var(--brown); min-width: 130px; flex-shrink: 0; font-size: 0.9rem; }
+    .term-d { font-size: 0.9rem; }
+
+    .god-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin-top: 8px; }
+    .god { background: #f5f0eb; border-radius: 6px; padding: 7px 9px; font-size: 0.82rem; }
+    .god strong { color: var(--brown); display: block; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
+    th { background: var(--brown); color: white; padding: 6px 10px; text-align: left; }
+    td { padding: 5px 10px; border-bottom: 1px solid #eee; }
+    tr:nth-child(even) td { background: #f5f0eb; }
+
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { padding: 7px 0; border-bottom: 1px solid #f0ebe5; display: flex; gap: 8px; font-size: 0.9rem; }
+    .checklist li:last-child { border-bottom: none; }
+
+    /* Flashcards */
+    .flashcard { min-height: 120px; background: #f5f0eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; cursor: pointer; user-select: none; position: relative; }
+    .flashcard:hover { background: #ede5da; }
+    .q-text { font-size: 1rem; font-weight: 600; color: var(--brown); }
+    .a-text { font-size: 0.9rem; display: none; margin-top: 10px; }
+    .flashcard.shown .a-text { display: block; }
+    .tap-hint { font-size: 0.72rem; color: #999; position: absolute; bottom: 8px; right: 12px; }
+    .quiz-controls { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+    .btn { padding: 8px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+    .btn-p { background: var(--brown); color: white; }
+    .btn-s { background: #e5e7eb; color: var(--text); }
+    #counter { font-size: 0.85rem; color: #666; margin-left: auto; }
+
+    @media (max-width: 520px) {
+      header h1 { font-size: 1.3rem; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Antiken – Studieguide</h1>
+    <div class="prov-info">
+      Ons 29/4 (grön &amp; blå) &nbsp;·&nbsp; Tors 30/4 (röd) &nbsp;·&nbsp; 60 min<br>
+      <strong>Fokus: Grekerna + grunderna om romarriket</strong>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#mal">Vad ska du kunna?</a>
+    <a href="#tid">Tidslinje</a>
+    <a href="#greker">Greker</a>
+    <a href="#demo">Demokrati</a>
+    <a href="#sparta">Sparta vs Aten</a>
+    <a href="#rel">Religion</a>
+    <a href="#rom">Romare</a>
+    <a href="#arv">Arvet</a>
+    <a href="#quiz">Flashcards</a>
+  </nav>
+
+  <main>
+
+    <!-- VAD SKA DU KUNNA -->
+    <section id="mal">
+      <div class="section-header">⭐ Vad behöver du kunna?</div>
+      <div class="section-body">
+        <ul class="checklist">
+          <li><span>▸</span> Kortfattat beskriva hur den grekiska högkulturen uppstod och spreds</li>
+          <li><span>▸</span> Förklara begreppet <strong>stadsstat</strong></li>
+          <li><span>▸</span> Vad som förenade de grekiska stadsstaterna</li>
+          <li><span>▸</span> Exempel på den klassiska grekiska kulturen</li>
+          <li><span>▸</span> <span class="highlight">⭐ Beskriva hur den atenska demokratin fungerade</span></li>
+          <li><span>▸</span> Jämföra Sparta och Aten</li>
+          <li><span>▸</span> Förklara begreppet <strong>hellenism</strong></li>
+          <li><span>▸</span> Hur det romerska riket uppstod och utvidgades</li>
+          <li><span>▸</span> Romarrikets uppdelning i republik och kejsardöme</li>
+          <li><span>▸</span> Anledningar till romarrikets sönderfall</li>
+          <li><span>▸</span> <span class="highlight">⭐ Spår/arv från antiken i dagens samhälle</span></li>
+          <li><span>▸</span> Likheter och skillnader mellan grekerna och romarriket</li>
+        </ul>
+        <div class="tip"><strong>Del 1:</strong> Faktafrågor, korta svar, para ihop begrepp<br><strong>Del 2:</strong> Resonemang – t.ex. jämföra demokratier, spår i dag</div>
+      </div>
+    </section>
+
+    <!-- TIDSLINJE -->
+    <section id="tid">
+      <div class="section-header">Tidslinje</div>
+      <div class="section-body">
+        <div class="timeline">
+          <div class="tl"><strong>800 f.kr.</strong>Stadsstater växer fram</div>
+          <div class="tl"><strong>700 f.kr.</strong>Kolonisering runt Medelhavet</div>
+          <div class="tl"><strong>509 f.kr.</strong>Roms republik grundas</div>
+          <div class="tl"><strong>500 f.kr.</strong>Demokrati i Aten</div>
+          <div class="tl"><strong>490–479 f.kr.</strong>Perserkrigen</div>
+          <div class="tl"><strong>336 f.kr.</strong>Alexander tar makten</div>
+          <div class="tl"><strong>323 f.kr.</strong>Alexander dör i Babylon</div>
+          <div class="tl"><strong>27 f.kr.</strong>Augustus → Kejsartiden börjar</div>
+          <div class="tl"><strong>117 e.kr.</strong>Romarriket som störst</div>
+          <div class="tl"><strong>395 e.kr.</strong>Riket delas (Väst/Öst)</div>
+          <div class="tl"><strong>476 e.kr.</strong>Västrom faller</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GREKER -->
+    <section id="greker">
+      <div class="section-header">Grekerna</div>
+      <div class="section-body">
+        <div class="terms">
+          <div class="term"><span class="term-w">Stadsstat (polis)</span><span class="term-d">Stad + omgivande jordbruksmark, styrs som ett eget rike</span></div>
+          <div class="term"><span class="term-w">Förenades av</span><span class="term-d">Gemensam kultur, religion och språk – trots att de var självständiga</span></div>
+          <div class="term"><span class="term-w">Kolonisering</span><span class="term-d">700 f.kr.: befolkningsökning + brist på mark → nya stadsstater runt Medelhavet</span></div>
+          <div class="term"><span class="term-w">Klassisk kultur</span><span class="term-d">Teater, filosofi, Olympiska spelen, arkitektur, litteratur (Homeros), vetenskap</span></div>
+          <div class="term"><span class="term-w">Hybris</span><span class="term-d">Tro sig vara bättre än gudarna = det värsta en grek kunde göra</span></div>
+          <div class="term"><span class="term-w">Hellenism</span><span class="term-d">Blandning av grekisk kultur med erövrade folks traditioner. Hellas = Grekland.</span></div>
+        </div>
+
+        <h4>Perserkrigen (490–479 f.kr.)</h4>
+        <ul style="font-size:0.9rem;">
+          <li>Persiska riket (Xerxes &amp; Dareios) hotade stadsstaterna</li>
+          <li>Enade normalt rivaliserande stadsstater</li>
+          <li>Slag: <strong>Marathon, Thermopyle</strong> (Leonidas &amp; de 300), <strong>Salamis</strong> (sjöslag), Plataiai</li>
+          <li>Perserna besegrades</li>
+        </ul>
+
+        <h4>Alexander den store &amp; Hellenism</h4>
+        <ul style="font-size:0.9rem;">
+          <li>Filip II av Makedonien besegrade stadsstaterna → son Alexander tog över 336 f.kr.</li>
+          <li>Utbildad av Aristoteles. Erövrade Egypten, Persien och till Indien</li>
+          <li>Dog 323 f.kr. i Babylon – riket delades av hans generaler</li>
+          <li>Grundade många städer (Alexandria) → hellenism spreds</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- DEMOKRATI -->
+    <section id="demo">
+      <div class="section-header">⭐ Den atenska demokratin</div>
+      <div class="section-body">
+        <div class="tip"><strong>Demos</strong> = folk &nbsp;·&nbsp; <strong>krati</strong> = styre &nbsp;→&nbsp; <strong>folkstyre</strong> &nbsp;·&nbsp; Aten ca 500 f.kr.</div>
+        <ul style="margin-top:10px;">
+          <li><strong>Folkförsamlingen</strong> – medborgarna debatterade och röstade direkt</li>
+          <li><strong>Lottning</strong> till rådet och ämbeten</li>
+          <li><strong>Retorik</strong> (talekonst) var viktigt</li>
+          <li><strong>Medborgare</strong> = fri man + född i Aten + militärtjänst</li>
+          <li>Bara <strong>10%</strong> av befolkningen var medborgare</li>
+          <li>Kvinnor, slavar och utlänningar = <em>inte</em> medborgare</li>
+          <li>Möttes på <strong>Pnyx</strong> (klippa nära Akropolis)</li>
+        </ul>
+        <div class="tip" style="margin-top:10px;"><strong>Jämför med idag:</strong> Vi har representativ demokrati (vi väljer representanter). Aten hade direkt demokrati men en mycket liten grupp fick delta.</div>
+      </div>
+    </section>
+
+    <!-- SPARTA VS ATEN -->
+    <section id="sparta">
+      <div class="section-header">Sparta vs Aten</div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="col">
+            <h4>🏛️ Aten</h4>
+            <ul>
+              <li>Gudinnan Athenas stad</li>
+              <li>Demokrati, handel, kultur, filosofi</li>
+              <li>Atens guldålder</li>
+              <li>Kvinnor omyndiga</li>
+              <li>Akropolis, Parthenon, Pnyx</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h4>⚔️ Sparta</h4>
+            <ul>
+              <li>Militärstat med 2 kungar</li>
+              <li>Medborgare = krigare från ung ålder</li>
+              <li>Förslavade heloter</li>
+              <li>Kvinnor: något högre status (föda "friska" pojkar)</li>
+              <li>"Leva spartanskt" = leva enkelt</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tip" style="margin-top:10px;"><strong>Gemensamt:</strong> Mansdominerade, slavar viktiga, förenades av gemensam kultur/religion/språk</div>
+      </div>
+    </section>
+
+    <!-- RELIGION -->
+    <section id="rel">
+      <div class="section-header">Grekisk religion &amp; mytologi</div>
+      <div class="section-body">
+        <ul style="font-size:0.9rem; margin-bottom:12px;">
+          <li><strong>Religion</strong> = praktiskt utövande (tillbedjan, tempelbesök, offer)</li>
+          <li><strong>Myter</strong> = berättelser för att förklara världen eller ge moralisk vägledning</li>
+          <li>Gudarna hade mänskliga brister och styrkor</li>
+          <li>Varje gud = ett ansvarsområde. Hybris = värsta möjliga brott</li>
+        </ul>
+
+        <h4>De olympiska gudarna</h4>
+        <div class="god-grid">
+          <div class="god"><strong>Zeus</strong>Kung av gudarna, åskan</div>
+          <div class="god"><strong>Hera</strong>Äktenskap, familj</div>
+          <div class="god"><strong>Ares</strong>Krig</div>
+          <div class="god"><strong>Athena</strong>Visdom, strategi</div>
+          <div class="god"><strong>Poseidon</strong>Havet</div>
+          <div class="god"><strong>Aphrodite</strong>Kärlek, skönhet</div>
+          <div class="god"><strong>Apollon</strong>Sol, musik, konst</div>
+          <div class="god"><strong>Artemis</strong>Jakt, månen</div>
+          <div class="god"><strong>Hades</strong>Dödsriket</div>
+          <div class="god"><strong>Hermes</strong>Sändebud, handel</div>
+          <div class="god"><strong>Demeter</strong>Skörd, jordbruk</div>
+          <div class="god"><strong>Hephaestus</strong>Eld, smedkonst</div>
+          <div class="god"><strong>Dionysus</strong>Vin, fest</div>
+          <div class="god"><strong>Persephone</strong>Underjorden</div>
+        </div>
+
+        <h4>Viktiga myter</h4>
+        <ul style="font-size:0.9rem;">
+          <li><strong>Skapelsen:</strong> KAOS → Gaia &amp; Uranos → Titanerna (Kronos &amp; Rhea) → Gudarna. Zeus dödade Kronos.</li>
+          <li><strong>Europa:</strong> Fenicisk prinsessa. Zeus förälskad, utklädd till vit tjur → rövar henne till Kreta → kontinenten fick namn Europa</li>
+          <li><strong>Minotaurus:</strong> Minos, Parsifae, Minotaurus, Daidalos, <strong>Ikaros</strong> (hybris – flög för nära solen), Theseus, Ariadne</li>
+          <li><strong>Homeros:</strong> Iliaden (trojanska kriget) + Odysséen – viktiga kulturverk om gudarnas roll</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ROMARE -->
+    <section id="rom">
+      <div class="section-header">Romarriket</div>
+      <div class="section-body">
+        <h4>Ursprung (700-talet f.kr.)</h4>
+        <ul style="font-size:0.9rem; margin-bottom:12px;">
+          <li><strong>Myt 1:</strong> Romulus &amp; Remus – söner till Mars, uppfostrades av en varghona (Lupa)</li>
+          <li><strong>Myt 2:</strong> Aeneas – trojansk hjälte (Aeneiden av Vergilius)</li>
+          <li>Romarna erövrade etrusker &amp; greker → provinser → romarriket</li>
+        </ul>
+
+        <h4>Republiken (509–27 f.kr.)</h4>
+        <ul style="font-size:0.9rem; margin-bottom:12px;">
+          <li>Siste kungen avsattes 509 f.kr.</li>
+          <li>Demokratiskt men <em>ej</em> lika direkt som Aten</li>
+          <li><strong>2 konsuler</strong> = högsta politiska titeln, ett år i taget</li>
+          <li><strong>Senaten:</strong> rika patricier – "köpte" plebejernas röster</li>
+          <li>Folktribuner skyddade plebejerernas rättigheter</li>
+          <li><strong>Julius Caesar:</strong> Triumvirat → inbördeskrig → diktator på livstid → mördad i senaten ("Alea iacta est", "Veni Vidi Vici", "Även du, Brutus")</li>
+        </ul>
+
+        <h4>Kejsartiden (27 f.kr.–476 e.kr.)</h4>
+        <ul style="font-size:0.9rem; margin-bottom:12px;">
+          <li>Octavianus → <strong>Augustus</strong> = Roms förste kejsare 27 f.kr.</li>
+          <li><strong>Pax Romana</strong> – ca 200 år av fred och blomstring</li>
+          <li>Riket som störst: 117 e.kr. (sträcker sig från Brittanien till Mesopotamien)</li>
+          <li>"Caesar" → grund för titlarna kejsare, tsar m.fl.</li>
+          <li>Kristendomen: förbjuden → statsreligion på 300-talet → spreds i Europa</li>
+        </ul>
+
+        <h4>Varför föll Västrom (476 e.kr.)?</h4>
+        <ul style="font-size:0.9rem; margin-bottom:12px;">
+          <li><strong>Sämre ekonomi</strong> – inga nya erövringar → brist på slavar och varor</li>
+          <li><strong>Vanstyre &amp; inre strider</strong> – dåliga kejsare, inbördeskrig</li>
+          <li><strong>Yttre tryck</strong> – germaner, hunner och vandaler anföll</li>
+          <li>Delades 395 e.kr.: <strong>Västrom</strong> (Rom) &amp; <strong>Östrom</strong> (Konstantinopel)</li>
+          <li>Västrom föll <strong>476 e.kr.</strong>, Östrom höll sig till 1453</li>
+        </ul>
+
+        <h4>Romarna beundrade grekerna</h4>
+        <table>
+          <tr><th>Grek</th><th>Romerskt namn</th><th>Domän</th></tr>
+          <tr><td>Zeus</td><td>Jupiter</td><td>Kung av gudarna</td></tr>
+          <tr><td>Ares</td><td>Mars</td><td>Krig</td></tr>
+          <tr><td>Athena</td><td>Minerva</td><td>Visdom</td></tr>
+          <tr><td>Aphrodite</td><td>Venus</td><td>Kärlek</td></tr>
+          <tr><td>Poseidon</td><td>Neptunus</td><td>Havet</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ARVET -->
+    <section id="arv">
+      <div class="section-header">⭐ Arvet från antiken – i dag</div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="col">
+            <h4>🏺 Från Grekland</h4>
+            <ul>
+              <li>Demokrati (folkstyre, debatt, röstning)</li>
+              <li>Filosofi (Sokrates, Platon, Aristoteles)</li>
+              <li>Vetenskap (Pythagoras, Arkimedes, Hippokrates)</li>
+              <li>Teater, lyrik, litteratur</li>
+              <li>Olympiska spelen</li>
+              <li>Arkitektur &amp; skönhetsideal</li>
+              <li>Mytologin</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h4>🏛️ Från Rom</h4>
+            <ul>
+              <li>Juridiskt system (domstol, advokat, skrivna lagar)</li>
+              <li>Kristendomen</li>
+              <li>Latinska → italienska, franska, spanska</li>
+              <li>Alfabetet &amp; romerska siffror</li>
+              <li>Vägnätet; London &amp; Paris grundades av romarna</li>
+              <li>Akvedukter &amp; arkitektur</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tip" style="margin-top:10px;">
+          <strong>Resonemang-tips:</strong> Vi har ärvt demokratin, juridiken, vetenskapen, filosofin, språket, religionen och kulturen. Utan antiken hade vår moderna värld sett helt annorlunda ut.
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="quiz">
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>🃏 Flashcards – Testa dig!</span>
+        <span id="counter" style="font-weight:normal; font-size:0.85rem;">1 / 20</span>
+      </div>
+      <div class="section-body">
+        <div class="flashcard" id="fc" onclick="reveal()">
+          <div>
+            <div class="q-text" id="qt"></div>
+            <div class="a-text" id="at"></div>
+            <div class="tap-hint">Klicka för svar</div>
+          </div>
+        </div>
+        <div class="quiz-controls">
+          <button class="btn btn-s" onclick="prev()">← Föregående</button>
+          <button class="btn btn-p" onclick="next()">Nästa →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const cards = [
+      { q: "Vad är en stadsstat (polis)?", a: "Stad + omgivande jordbruksmark, styrs som ett eget rike. Stadsstaterna var självständiga men förenades av gemensam kultur, religion och språk." },
+      { q: "Vad förenade de grekiska stadsstaterna?", a: "Gemensam kultur, religion och språk – trots att de var självständiga och ibland rivaler." },
+      { q: "Vad innebär demokrati? (demos + krati)", a: "Demos = folk, krati = styre → folkstyre. Aten ca 500 f.kr. Medborgarna röstade direkt i folkförsamlingen." },
+      { q: "Vem räknades som medborgare i Aten?", a: "Fri man, född i Aten, gjort militärtjänst. Bara ~10% av befolkningen. Kvinnor, slavar och utlänningar = inte medborgare." },
+      { q: "Vad är hybris?", a: "Att tro sig vara lika bra eller bättre än gudarna. Det värsta en grek kunde göra." },
+      { q: "Vad är hellenism?", a: "Den kultur som uppstod när Alexanders erövrade områdens traditioner blandades med den grekiska kulturen. Hellas = Grekland." },
+      { q: "Vad hände vid Thermopyle?", a: "Kung Leonidas och de 300 spartanerna försvarade passet mot perserna. Del av perserkrigen 490–479 f.kr." },
+      { q: "Vilka var de 2 viktigaste stadsstaterna?", a: "Aten (demokrati, kultur, handel) och Sparta (militärstat, 2 kungar, krigare)." },
+      { q: "Hur styrdes republiken i Rom?", a: "2 konsuler (ett år), senaten (patricier), folktribuner (skyddade plebejer). Mer indirekt demokrati än Aten." },
+      { q: "Vad är skillnaden mellan Republiken och Kejsartiden?", a: "Republik (509–27 f.kr.): styrd av konsuler och senaten. Kejsartid (27 f.kr.–): en kejsare med ärvd makt. Augustus var den förste." },
+      { q: "Varför föll Romarriket (Västrom 476 e.kr.)?", a: "1) Sämre ekonomi (inga nya erövringar → brist på slavar). 2) Vanstyre & inre strider. 3) Yttre tryck (germaner, hunner, vandaler)." },
+      { q: "Vad är Pax Romana?", a: "Den romerska freden – ca 200 år av stabilitet och blomstring under kejsartiden. Handel ökade, kultur och byggnader satsades på." },
+      { q: "Vad heter Zeus, Ares och Athena på latin?", a: "Zeus → Jupiter. Ares → Mars. Athena → Minerva. Aphrodite → Venus." },
+      { q: "Nämn 3 arv från Grekland i dag", a: "T.ex. demokrati, filosofi (Sokrates/Platon/Aristoteles), vetenskap (Pythagoras/Arkimedes/Hippokrates), Olympiska spelen, teater, arkitektur." },
+      { q: "Nämn 3 arv från Rom i dag", a: "T.ex. juridiskt system (domstol, advokat, skrivna lagar), kristendomen, latinska → franska/spanska, alfabetet, romerska siffror, vägnätet." },
+      { q: "Vem var Alexander den store?", a: "Son till Filip II av Makedonien. Erövrade Egypten, Persien och till Indien. Utbildad av Aristoteles. Dog 323 f.kr. Spred hellenismen." },
+      { q: "Vad var den högsta politiska titeln i Republiken Rom?", a: "Konsul. Det fanns 2 konsuler som ledde riket, ett år i taget." },
+      { q: "Hur liknar sig Aten och Sparta?", a: "Båda var stadsstater, mansdominerade, slavar var viktiga för ekonomin, de förenades av gemensam kultur/religion/språk." },
+      { q: "Hur skiljer sig Aten och Sparta?", a: "Aten: demokrati, kultur, handel, filosofi. Sparta: militärstat, 2 kungar, medborgare = krigare från ung ålder, 'leva spartanskt'." },
+      { q: "Varför delades Romarriket 395 e.kr.?", a: "Dålig ekonomi, inre strider och yttre hot skapade kaos. Delades i Västrom (Rom) och Östrom (Konstantinopel) för att skapa ordning." },
+    ];
+
+    let cur = 0;
+
+    function show(i) {
+      document.getElementById('qt').textContent = cards[i].q;
+      document.getElementById('at').textContent = cards[i].a;
+      document.getElementById('counter').textContent = `${i + 1} / ${cards.length}`;
+      const fc = document.getElementById('fc');
+      fc.classList.remove('shown');
+      document.querySelector('.tap-hint').textContent = 'Klicka för svar';
+    }
+
+    function reveal() {
+      const fc = document.getElementById('fc');
+      fc.classList.toggle('shown');
+      document.querySelector('.tap-hint').textContent = fc.classList.contains('shown') ? 'Klicka för att dölja' : 'Klicka för svar';
+    }
+
+    function next() { cur = (cur + 1) % cards.length; show(cur); }
+    function prev() { cur = (cur - 1 + cards.length) % cards.length; show(cur); }
+
+    show(0);
+  </script>
+</body>
+</html>
